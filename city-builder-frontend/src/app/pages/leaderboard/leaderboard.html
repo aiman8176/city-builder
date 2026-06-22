@@ -1,0 +1,85 @@
+<div class="lb-wrapper">
+
+  <div class="lb-header">
+    <div class="lb-title">
+      <h2>🏆 Leaderboard</h2>
+      <span class="lb-sub">{{ entries !== null ? entries.length + ' cities ranked by balance' : '' }}</span>
+    </div>
+    <a routerLink="/game" class="back-btn">← Back to game</a>
+  </div>
+
+
+  <div *ngIf="entries !== null" class="lb-list">
+    <div
+      *ngFor="let e of entries; let i = index"
+      class="lb-card"
+      [class.mine]="currentUser && e.owner === currentUser.username"
+      [class.gold]="i === 0"
+      [class.silver]="i === 1"
+      [class.bronze]="i === 2">
+
+      <div class="lb-rank">{{ getRank(i) }}</div>
+
+      <div class="lb-info">
+        <div class="lb-name">{{ e.name }}</div>
+        <div class="lb-owner">👤 {{ e.owner }}</div>
+      </div>
+
+      <div class="lb-stats">
+        <span class="stat-chip balance">💰 €{{ Math.floor(e.balance).toLocaleString() }}</span>
+        <span class="stat-chip">🏗️ {{ e.totalBuildings }}</span>
+        <span class="stat-chip">👥 {{ e.population }}</span>
+        <span class="stat-chip income">📈 +{{ e.incomePerSec.toFixed(1) }}/s</span>
+      </div>
+
+      <div class="lb-actions">
+        <a [routerLink]="['/city', e.id]" class="action-btn view">👁️ View</a>
+        <button
+          *ngIf="!currentUser || e.owner !== currentUser.username"
+          class="action-btn donate"
+          (click)="openDonate(e)">
+          💝 Donate
+        </button>
+        <span
+          *ngIf="currentUser && e.owner === currentUser.username"
+          class="you-badge">You</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donate modal -->
+  <div *ngIf="donateTarget" class="modal-backdrop" (click)="closeDonate()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>💝 Donate to <b>{{ donateTarget.owner }}</b></h3>
+        <button class="close-btn" (click)="closeDonate()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-city">🏙️ {{ donateTarget.name }}</div>
+        <div class="rules">
+          <div class="rule">Minimum donation: <b>€50</b></div>
+          <div class="rule">Maximum: <b>50% of your balance</b></div>
+          <div class="rule">You must keep at least <b>€500</b></div>
+        </div>
+        <div class="input-row">
+          <span class="input-prefix">€</span>
+          <input
+            type="number"
+            [(ngModel)]="donateAmount"
+            min="50"
+            placeholder="Amount"
+            class="donate-input" />
+        </div>
+        <div *ngIf="donateError" class="donate-error">⚠️ {{ donateError }}</div>
+      </div>
+      <div class="modal-footer">
+        <button (click)="submitDonate()" class="confirm-btn">Send Donation</button>
+        <button (click)="closeDonate()" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success toast -->
+  <div *ngIf="donateSuccess" class="toast">{{ donateSuccess }}</div>
+
+</div>

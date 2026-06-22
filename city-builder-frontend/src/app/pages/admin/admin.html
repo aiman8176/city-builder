@@ -1,0 +1,64 @@
+<div class="admin-wrapper">
+
+  <div class="admin-header">
+    <div class="admin-title">
+      <h2>⚙️ Admin Panel</h2>
+      <span class="sub">{{ users.length }} users</span>
+    </div>
+    <button (click)="logout()" class="logout-btn">Logout</button>
+  </div>
+
+  <div *ngIf="errorMsg" class="toast error">⚠️ {{ errorMsg }}</div>
+  <div *ngIf="successMsg" class="toast success">✅ {{ successMsg }}</div>
+
+  <div class="user-list">
+    <div class="user-row header-row">
+      <span class="col-user">Username</span>
+      <span class="col-city">City</span>
+      <span class="col-balance">Balance</span>
+      <span class="col-set">Set Balance</span>
+      <span class="col-actions">Actions</span>
+    </div>
+
+    <div *ngFor="let u of users" class="user-row">
+      <span class="col-user">👤 {{ u.username }}</span>
+      <span class="col-city">🏙️ {{ u.cityName ?? '—' }}</span>
+      <span class="col-balance">💰 €{{ Math.floor(u.balance).toLocaleString() }}</span>
+
+      <span class="col-set">
+        <input
+          type="number"
+          [(ngModel)]="editingBalance[u.id]"
+          min="0"
+          class="balance-input" />
+        <button (click)="setBalance(u)" class="set-btn">Set</button>
+      </span>
+
+      <span class="col-actions">
+        <button
+          *ngIf="u.cityId"
+          (click)="viewCity(u.cityId)"
+          class="action-btn view">
+          👁️ View
+        </button>
+        <button
+          (click)="confirmDelete(u.id)"
+          class="action-btn delete">
+          🗑️ Delete
+        </button>
+      </span>
+    </div>
+  </div>
+
+  <div *ngIf="confirmDeleteId !== null" class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>⚠️ Delete User</h3>
+      <p>This will permanently delete the user and all their city data. This cannot be undone.</p>
+      <div class="modal-btns">
+        <button (click)="deleteUser(confirmDeleteId!)" class="confirm-btn">Delete</button>
+        <button (click)="cancelDelete()" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div>

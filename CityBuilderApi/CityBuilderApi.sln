@@ -1,0 +1,23 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# 
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CityBuilderApi", "CityBuilderApi\CityBuilderApi.csproj", "{D8AEE268-9E93-4769-A827-599E97E96A98}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CityBuilderApi.Tests", "..\CityBuilderApi.Tests\CityBuilderApi.Tests\CityBuilderApi.Tests.csproj", "{ACF82EC7-4AF1-4C0A-94CC-9ABA60B7BC5C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D8AEE268-9E93-4769-A827-599E97E96A98}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8AEE268-9E93-4769-A827-599E97E96A98}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8AEE268-9E93-4769-A827-599E97E96A98}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8AEE268-9E93-4769-A827-599E97E96A98}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACF82EC7-4AF1-4C0A-94CC-9ABA60B7BC5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACF82EC7-4AF1-4C0A-94CC-9ABA60B7BC5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACF82EC7-4AF1-4C0A-94CC-9ABA60B7BC5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACF82EC7-4AF1-4C0A-94CC-9ABA60B7BC5C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

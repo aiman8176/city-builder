@@ -1,0 +1,27 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+app-game, app-city-view {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+app-leaderboard, app-admin {
+  display: block;
+  height: 100vh;
+  overflow-y: auto;
+}
+app-leaderboard {
+  display: block;
+  height: 100vh;
+  overflow-y: auto;
+}

@@ -1,0 +1,22 @@
+<div class="view-wrapper">
+  <div class="view-header">
+    <div class="view-title">
+      <h2>🏙️ {{ city?.name ?? 'Loading...' }}</h2>
+      <span class="owner">by {{ city?.user?.username }}</span>
+    </div>
+    <div class="view-stats" *ngIf="city">
+      <span class="stat-chip">💰 €{{ Math.floor(city.balance).toLocaleString() }}</span>
+      <span class="stat-chip">🏗️ {{ city.placedBuildings?.length }} buildings</span>
+    </div>
+    <button (click)="goToLeaderboard()" class="back-btn">🏆 Leaderboard</button>
+  </div>
+  <div class="readonly-badge">👁️ Read-only view — you cannot make changes</div>
+  <canvas
+    #viewCanvas
+    class="view-canvas"
+    (mousedown)="onMouseDown($event)"
+    (mousemove)="onMouseMove($event)"
+    (mouseup)="onMouseUp()"
+    (wheel)="onWheel($event)">
+  </canvas>
+</div>

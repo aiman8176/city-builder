@@ -1,0 +1,23 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <h2>City Builder</h2>
+    <p class="auth-sub">Create your account</p>
+
+    <div class="input-group">
+      <label>Username</label>
+      <input [(ngModel)]="username" type="text" placeholder="Choose a username" autocomplete="username" />
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input [(ngModel)]="password" type="password" placeholder="Choose a password" autocomplete="new-password" (keydown.enter)="register()" />
+    </div>
+
+    <div *ngIf="error" class="error-msg">⚠️ {{ error }}</div>
+
+    <button (click)="register()" class="auth-btn">Create Account</button>
+
+    <p class="auth-switch">Already have an account? <a routerLink="/login">Login here</a></p>
+  </div>
+</div>

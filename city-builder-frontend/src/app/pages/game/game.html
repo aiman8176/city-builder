@@ -1,0 +1,135 @@
+<div class="game-wrapper">
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-left">
+      <span class="hud-city">🏙️ {{ city?.name }}</span>
+      <span class="hud-user">👤 {{ username }}</span>
+    </div>
+    <div class="hud-center">
+      <span class="hud-stat">💰 {{ formattedBalance }}</span>
+      <span class="hud-stat">📈 +{{ incomePerSec.toFixed(1) }}/s</span>
+      <span class="hud-stat">👥 {{ population }}</span>
+    </div>
+    <div class="hud-right">
+      <button (click)="goToLeaderboard()" class="hud-btn">🏆 Leaderboard</button>
+      <button (click)="logout()" class="hud-btn danger">Logout</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="game-body">
+
+    <!-- CANVAS -->
+    <div class="canvas-area">
+      <canvas
+        #gameCanvas
+        class="game-canvas"
+        (mousedown)="onCanvasMouseDown($event)"
+        (mousemove)="onCanvasMouseMove($event)"
+        (mouseup)="onCanvasMouseUp($event)"
+        (wheel)="onCanvasWheel($event)"
+        (contextmenu)="onCanvasContextMenu($event)">
+      </canvas>
+      <div class="canvas-hint">Left click: place/select &nbsp;|&nbsp; Right click + drag: pan &nbsp;|&nbsp; Scroll: zoom</div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button [class.active]="activeTab === 'shop'" (click)="activeTab = 'shop'">🏪 Shop</button>
+        <button [class.active]="activeTab === 'terraform'" (click)="activeTab = 'terraform'">🌍 Terrain</button>
+        <button [class.active]="activeTab === 'stats'" (click)="activeTab = 'stats'">📊 Stats</button>
+      </div>
+
+      <!-- SHOP -->
+      <div *ngIf="activeTab === 'shop'" class="tab-content">
+        <div class="tool-row">
+          <button [class.active]="selectedTool === 'build'" (click)="setTool('build')">🔨 Build</button>
+          <button [class.active]="selectedTool === 'sell'" (click)="setTool('sell')">💸 Sell</button>
+        </div>
+
+        <div *ngIf="selectedTool === 'sell'" class="info-box">
+          Click any building on the map to sell it (50% refund).
+        </div>
+
+        <div *ngIf="selectedTool === 'build'" class="building-list">
+          <div *ngIf="buildings.length === 0" class="info-box">Loading buildings...</div>
+          <div
+            *ngFor="let b of buildings"
+            class="building-card"
+            [class.selected]="selectedBuilding?.id === b.id"
+            [class.unaffordable]="balance < b.cost"
+            (click)="selectBuilding(b)">
+            <span class="b-emoji">
+              {{ b.buildingType === 'Residential' ? '🏠' : b.buildingType === 'Industrial' ? '🏭' : '🛣️' }}
+            </span>
+            <div class="b-info">
+              <span class="b-name">{{ b.name }}</span>
+              <span class="b-cost">💰 €{{ b.cost }}</span>
+              <span class="b-income">📈 +{{ b.incomePerSecond }}/s</span>
+              <span *ngIf="b.capacity" class="b-extra">👥 {{ b.capacity }} residents</span>
+              <span *ngIf="b.resourceType" class="b-extra">⚙️ {{ b.resourceType }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected building info -->
+        <div *ngIf="selectedBuilding && selectedTool === 'build'" class="selected-box">
+          ✅ Selected: <b>{{ selectedBuilding.name }}</b> — click a tile to place
+        </div>
+
+        <!-- Clicked placed building -->
+        <div *ngIf="selectedPlacedBuilding" class="placed-info">
+          <h4>{{ selectedPlacedBuilding.building?.name }}</h4>
+          <p>📍 ({{ selectedPlacedBuilding.x }}, {{ selectedPlacedBuilding.y }})</p>
+          <p>📈 +{{ selectedPlacedBuilding.building?.incomePerSecond }}/s</p>
+          <button class="sell-btn" (click)="sellBuilding(selectedPlacedBuilding)">
+            Sell for €{{ (selectedPlacedBuilding.building?.cost * 0.5).toFixed(0) }}
+          </button>
+        </div>
+      </div>
+
+      <!-- TERRAFORM -->
+      <div *ngIf="activeTab === 'terraform'" class="tab-content">
+        <p class="section-label">Select terrain then click tiles:</p>
+        <div class="terrain-list">
+          <div
+            *ngFor="let t of ['River', 'Grass']"
+            class="terrain-card"
+            [class.selected]="selectedTerrain === t && selectedTool === 'terraform'"
+            (click)="selectedTerrain = t; setTool('terraform')">
+            <span class="t-emoji">{{ t === 'River' ? '🟦' : t === 'Beach' ? '🏖️' : '🟩' }}</span>
+            <span class="t-name">{{ t }}</span>
+            <span class="t-cost">€{{ t === 'River' ? 30 : t === 'Bridge' ? 80 : 10 }}</span>
+          </div>
+        </div>
+        <div class="info-box" style="margin-top:8px">
+          🟦 River — no buildings allowed<br>
+          🟩 Grass — revert tile (€10)
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div *ngIf="activeTab === 'stats'" class="tab-content">
+        <div *ngIf="!stats" class="info-box">Loading stats...</div>
+        <div *ngIf="stats" class="stats-list">
+          <div class="stat-row"><span>💰 Balance</span><span>€{{ Math.floor(stats.balance).toLocaleString() }}</span></div>
+          <div class="stat-row"><span>📈 Income/sec</span><span>+€{{ stats.incomePerSec.toFixed(2) }}</span></div>
+          <div class="stat-row"><span>👥 Population</span><span>{{ stats.population }}</span></div>
+          <div class="stat-row"><span>🏗️ Buildings</span><span>{{ stats.totalBuildings }}</span></div>
+          <div class="stat-row"><span>🏠 Residential</span><span>{{ stats.totalResidential }}</span></div>
+          <div class="stat-row"><span>🏭 Industrial</span><span>{{ stats.totalIndustrial }}</span></div>
+          <div class="stat-row"><span>🛣️ Roads</span><span>{{ stats.totalRoads }}</span></div>
+        </div>
+      </div>
+
+      <!-- Toasts -->
+      <div *ngIf="errorMsg" class="toast error">⚠️ {{ errorMsg }}</div>
+      <div *ngIf="successMsg" class="toast success">✅ {{ successMsg }}</div>
+
+    </div>
+  </div>
+</div>
