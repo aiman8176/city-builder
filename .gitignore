@@ -1,0 +1,23 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# SQLite database (created and seeded automatically on first start)
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+**/node_modules/
+**/.angular/
+**/dist/
+
+# IDEs
+.idea/
+*.user
+*.suo
+.vs/
+
+# OS files
+.DS_Store
+Thumbs.db
