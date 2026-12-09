@@ -29,6 +29,9 @@ builder.Services.AddCors(opt =>
             .AllowCredentials());
 });
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -38,8 +41,15 @@ using (var scope = app.Services.CreateScope())
     Seeder.Seed(db);
 }
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseCors("Angular");
 app.UseSession();
 app.MapControllers();
-app.Run();
 app.MapGet("/", () => "CityBuilder API is running.");
+
+app.Run();

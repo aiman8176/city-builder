@@ -77,37 +77,15 @@ public class AdminController : ControllerBase
         if (!IsAdmin) return Forbid();
         var city = await _db.Cities.FirstOrDefaultAsync(c => c.UserId == id);
         if (city == null) return NotFound();
+        var difference = newBalance - city.Balance; // compute before overwriting
         city.Balance = newBalance;
         _db.Transactions.Add(new Transaction
         {
             CityId = city.Id,
-            Amount = newBalance - city.Balance,
+            Amount = difference,
             Reason = "Admin balance adjustment"
         });
         await _db.SaveChangesAsync();
         return Ok(new { city.Balance });
-    }
-
-    [Httet("users")]
-    public async Task<IActionResult> Revolution(int id, [FromBody] decimal balance)
-    {
-        if (!IsAdmin) return Forbid();
-        
-        var city = await _db.Cities.FirstOrDefaultAsync(c => c.UserId == id);
-        if (city == null) return NotFound();
-        city.Balance = balance;
-        
-        var cities =
-            _db.Cities
-                .Where(c => c.Balance > 10000)
-                .ToList();
-
-        foreach (var city1 in cities)
-        {
-            city1.Balance -= 10000;
-        }
-        
-        return Ok(cities.Count * 10000);
-
     }
 }

@@ -44,6 +44,7 @@ public class LeaderboardController : ControllerBase
         var city = await _db.Cities
             .Include(c => c.User)
             .Include(c => c.PlacedBuildings).ThenInclude(pb => pb.Building)
+            .Include(c => c.Tiles) // terrain, so rivers/bridges show in city view
             .FirstOrDefaultAsync(c => c.UserId == userId);
 
         if (city == null) return NotFound();
